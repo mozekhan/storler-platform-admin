@@ -40,7 +40,7 @@ export default function SubscriptionsPage() {
       if (planFilter) params.planCode = planFilter;
       const res = await adminApi.get('/subscriptions', { params });
       setSubs(res.data.data.subscriptions || []);
-      setPages(res.data.data.pages || 1);
+      setPages(res.data.data.pagination?.pages ?? res.data.data.pages ?? 1);
       setPage(p);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to load subscriptions');

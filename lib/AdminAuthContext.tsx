@@ -7,7 +7,7 @@ interface Admin {
   email: string;
   firstName: string;
   lastName: string;
-  role: 'SUPER_ADMIN' | 'ADMIN';
+  role: 'PLATFORM_SUPER_ADMIN' | 'PLATFORM_ADMIN' | 'SUPER_ADMIN' | 'ADMIN';
   permissions: string[];
 }
 
@@ -95,7 +95,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const can = useCallback(
     (permission: string) => {
       if (!admin) return false;
-      if (admin.role === 'SUPER_ADMIN') return true;
+      if (admin.role === 'PLATFORM_SUPER_ADMIN' || admin.role === 'SUPER_ADMIN') return true;
       return admin.permissions.includes(permission);
     },
     [admin],

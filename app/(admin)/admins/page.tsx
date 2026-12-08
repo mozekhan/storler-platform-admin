@@ -12,16 +12,20 @@ interface Admin {
   email: string;
   firstName: string;
   lastName: string;
-  role: 'SUPER_ADMIN' | 'ADMIN';
+  role: 'PLATFORM_SUPER_ADMIN' | 'PLATFORM_ADMIN' | 'SUPER_ADMIN' | 'ADMIN';
   permissions: string[];
   isActive: boolean;
   twoFactorEnabled?: boolean;
   createdAt: string;
 }
 
+const isSuperAdminRole = (role?: string) =>
+  role === 'PLATFORM_SUPER_ADMIN' || role === 'SUPER_ADMIN';
+
 const ALL_PERMISSIONS = [
   'platform:stats', 'users:manage', 'businesses:manage', 'plans:manage',
   'subscriptions:manage', 'payments:view', 'audit:view', 'admins:manage',
+  'platform:settings', 'support:manage', 'notifications:manage',
 ];
 
 export default function AdminsPage() {
@@ -34,7 +38,7 @@ export default function AdminsPage() {
   const [pages, setPages] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<Admin | null>(null);
-  const [form, setForm] = useState({ email: '', password: '', firstName: '', lastName: '', role: 'ADMIN', permissions: ['platform:stats'] as string[] });
+  const [form, setForm] = useState({ email: '', password: '', firstName: '', lastName: '', role: 'PLATFORM_ADMIN', permissions: ['platform:stats'] as string[] });
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async (p = 1) => {
@@ -61,7 +65,7 @@ export default function AdminsPage() {
       await adminApi.post('/admins', form);
       toast('Admin created successfully', 'success');
       setCreateOpen(false);
-      setForm({ email: '', password: '', firstName: '', lastName: '', role: 'ADMIN', permissions: ['platform:stats'] });
+      setForm({ email: '', password: '', firstName: '', lastName: '', role: 'PLATFORM_ADMIN', permissions: ['platform:stats'] });
       load(1);
     } catch (err: any) {
       toast(err.response?.data?.message || 'Failed to create admin', 'error');
@@ -102,7 +106,7 @@ export default function AdminsPage() {
           <h1 className="text-2xl font-bold text-slate-900">Platform Admins</h1>
           <p className="text-sm text-slate-500 mt-1">Manage admin accounts and permissions</p>
         </div>
-        {me?.role === 'SUPER_ADMIN' && (
+        {isSuperAdminRole(me?.role) && (
           <button onClick={() => setCreateOpen(true)} className="btn-primary text-sm">
             <Plus size={16} /> New Admin
           </button>
@@ -131,11 +135,11 @@ export default function AdminsPage() {
                   <td className="table-cell font-medium text-slate-900">{a.firstName} {a.lastName}</td>
                   <td className="table-cell text-slate-600">{a.email}</td>
                   <td className="table-cell">
-                    <span className={`badge ${a.role === 'SUPER_ADMIN' ? 'bg-purple-50 text-purple-700' : 'bg-slate-100 text-slate-700'}`}>
-                      {a.role === 'SUPER_ADMIN' && <Shield size={10} className="mr-1" />}{a.role}
+                    <span className={`badge ${isSuperAdminRole(a.role) ? 'bg-purple-50 text-purple-700' : 'bg-slate-100 text-slate-700'}`}>
+                      {isSuperAdminRole(a.role) && <Shield size={10} className="mr-1" />}{a.role}
                     </span>
                   </td>
-                  <td className="table-cell text-slate-500 text-xs">{a.role === 'SUPER_ADMIN' ? 'All' : a.permissions.length > 0 ? `${a.permissions.length} perms` : 'None'}</td>
+                  <td className="table-cell text-slate-500 text-xs">{isSuperAdminRole(a.role) ? 'All' : a.permissions.length > 0 ? `${a.permissions.length} perms` : 'None'}</td>
                   <td className="table-cell">
                     <span className={`text-xs ${a.twoFactorEnabled ? 'text-green-600 font-medium' : 'text-slate-400'}`}>{a.twoFactorEnabled ? 'Enabled' : 'Disabled'}</span>
                   </td>
@@ -145,7 +149,7 @@ export default function AdminsPage() {
                     </span>
                   </td>
                   <td className="table-cell">
-                    {me?.role === 'SUPER_ADMIN' && a._id !== me._id && (
+                    {isSuperAdminRole(me?.role) && a._id !== me?._id && (
                       <button onClick={() => openEdit(a)} className="p-1.5 hover:bg-slate-100 rounded text-slate-500">
                         <Edit2 size={14} />
                       </button>
@@ -170,11 +174,11 @@ export default function AdminsPage() {
           <div>
             <label className="label">Role</label>
             <select className="input" value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}>
-              <option value="ADMIN">ADMIN</option>
-              <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+              <option value="PLATFORM_ADMIN">PLATFORM_ADMIN</option>
+              <option value="PLATFORM_SUPER_ADMIN">PLATFORM_SUPER_ADMIN</option>
             </select>
           </div>
-          {form.role === 'ADMIN' && (
+          {!isSuperAdminRole(form.role) && (
             <div>
               <label className="label">Permissions</label>
               <div className="grid grid-cols-2 gap-2 mt-1">
@@ -200,11 +204,11 @@ export default function AdminsPage() {
             <div>
               <label className="label">Role</label>
               <select className="input" value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}>
-                <option value="ADMIN">ADMIN</option>
-                <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+                <option value="PLATFORM_ADMIN">PLATFORM_ADMIN</option>
+                <option value="PLATFORM_SUPER_ADMIN">PLATFORM_SUPER_ADMIN</option>
               </select>
             </div>
-            {form.role === 'ADMIN' && (
+            {!isSuperAdminRole(form.role) && (
               <div>
                 <label className="label">Permissions</label>
                 <div className="grid grid-cols-2 gap-2 mt-1">
