@@ -4,6 +4,7 @@ import adminApi from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { ConfirmModal, Modal } from '@/components/Modal';
 import { Pagination } from '@/components/Pagination';
+import { ActionButton, ActionButtonGroup } from '@/components/ActionButton';
 import { useToast } from '@/components/Toast';
 import { Search, User as UserIcon, Eye } from 'lucide-react';
 
@@ -116,16 +117,27 @@ export default function AdminUsersPage() {
                       </span>
                     </td>
                     <td className="table-cell text-slate-500">{formatDate(u.createdAt)}</td>
-                    <td className="table-cell flex items-center gap-2">
-                      <button onClick={() => setSelectedUser(u)} className="p-1.5 rounded hover:bg-slate-100 text-slate-500" title="View details">
-                        <Eye size={14} />
-                      </button>
-                      <button
-                        onClick={() => setConfirmTarget(u)}
-                        className={u.isActive ? 'btn-danger text-xs py-1 px-2.5' : 'btn-primary text-xs py-1 px-2.5'}
-                      >
-                        {u.isActive ? 'Deactivate' : 'Reactivate'}
-                      </button>
+                    <td className="table-cell whitespace-nowrap">
+                      <ActionButtonGroup className="justify-start">
+                        <ActionButton
+                          variant="view"
+                          onClick={() => setSelectedUser(u)}
+                          title="View user details"
+                        >
+                          <Eye size={18} />
+                        </ActionButton>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmTarget(u)}
+                          className={`${
+                            u.isActive
+                              ? 'bg-amber-50 text-amber-700 border-amber-200/80 hover:bg-amber-100'
+                              : 'bg-emerald-50 text-emerald-700 border-emerald-200/80 hover:bg-emerald-100'
+                          } inline-flex items-center justify-center min-h-[40px] px-3.5 py-2 rounded-[10px] border text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap`}
+                        >
+                          {u.isActive ? 'Deactivate' : 'Reactivate'}
+                        </button>
+                      </ActionButtonGroup>
                     </td>
                   </tr>
                 ))}

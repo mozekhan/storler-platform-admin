@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from 'react';
 import adminApi from '@/lib/api';
 import { formatCurrency } from '@/lib/format';
 import { ConfirmModal } from '@/components/Modal';
+import { ActionButton } from '@/components/ActionButton';
 import { useToast } from '@/components/Toast';
 import { Plus, Edit, Archive, Layers } from 'lucide-react';
 
@@ -200,9 +201,10 @@ export default function PlansPage() {
                 <div>Staff: {p.limits?.staff === -1 ? 'unlimited' : p.limits?.staff}</div>
               </div>
 
-              <div className="flex gap-2 pt-3 border-t border-slate-100">
+              <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
                 <button
-                  className="btn-secondary text-xs flex-1"
+                  type="button"
+                  className="inline-flex items-center justify-center gap-1.5 flex-1 min-h-[40px] px-3 py-2 rounded-[10px] border border-blue-200/80 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition-all duration-150"
                   onClick={() => {
                     setEditing({
                       ...p,
@@ -212,13 +214,17 @@ export default function PlansPage() {
                     setCreating(false);
                   }}
                 >
-                  <Edit size={14} />
-                  Edit
+                  <Edit size={16} />
+                  Edit Plan
                 </button>
                 {p.isActive && (
-                  <button className="btn-ghost text-xs text-red-600" onClick={() => setArchiveTarget(p)}>
-                    <Archive size={14} />
-                  </button>
+                  <ActionButton
+                    variant="delete"
+                    onClick={() => setArchiveTarget(p)}
+                    title="Archive Plan"
+                  >
+                    <Archive size={18} />
+                  </ActionButton>
                 )}
               </div>
             </div>

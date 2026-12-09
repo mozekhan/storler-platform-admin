@@ -199,21 +199,25 @@ export default function SubscriptionsPage() {
                       <td className="table-cell text-slate-500">
                         {s.currentPeriodEnd ? formatDate(s.currentPeriodEnd) : '—'}
                       </td>
-                      <td className="table-cell flex gap-2">
-                        <button
-                          className="btn-secondary text-xs py-1 px-2.5"
-                          onClick={() => { setExtendTarget(s); setExtendDays(30); }}
-                        >
-                          Extend
-                        </button>
-                        {!['CANCELLED', 'EXPIRED'].includes(s.status) && (
+                      <td className="table-cell whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2 shrink-0 whitespace-nowrap">
                           <button
-                            className="btn-danger text-xs py-1 px-2.5"
-                            onClick={() => setCancelTarget(s)}
+                            type="button"
+                            className="inline-flex items-center justify-center min-h-[40px] px-3.5 py-2 rounded-[10px] border border-blue-200/80 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap"
+                            onClick={() => { setExtendTarget(s); setExtendDays(30); }}
                           >
-                            Cancel
+                            Extend
                           </button>
-                        )}
+                          {!['CANCELLED', 'EXPIRED'].includes(s.status) && (
+                            <button
+                              type="button"
+                              className="inline-flex items-center justify-center min-h-[40px] px-3.5 py-2 rounded-[10px] border border-red-200/80 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap"
+                              onClick={() => setCancelTarget(s)}
+                            >
+                              Cancel
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );

@@ -4,6 +4,7 @@ import adminApi from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import { Pagination } from '@/components/Pagination';
 import { Modal } from '@/components/Modal';
+import { ActionButton } from '@/components/ActionButton';
 import {
   FileText,
   Search,
@@ -367,17 +368,17 @@ export default function AdminAuditPage() {
                         {l.severity || 'INFO'}
                       </span>
                     </td>
-                    <td className="table-cell text-right">
-                      <button
+                    <td className="table-cell text-right whitespace-nowrap">
+                      <ActionButton
+                        variant="view"
                         onClick={() => {
                           setShowRawJson(false);
                           setSelectedLog(l);
                         }}
-                        className="p-1.5 rounded hover:bg-indigo-50 text-indigo-600"
-                        title="Inspect details"
+                        title="Inspect Audit Event"
                       >
-                        <Eye size={15} />
-                      </button>
+                        <Eye size={18} />
+                      </ActionButton>
                     </td>
                   </tr>
                 ))}

@@ -4,6 +4,7 @@ import adminApi from '@/lib/api';
 import { useAdminAuth } from '@/lib/AdminAuthContext';
 import { Modal } from '@/components/Modal';
 import { Pagination } from '@/components/Pagination';
+import { ActionButton } from '@/components/ActionButton';
 import { useToast } from '@/components/Toast';
 import { Plus, Edit2, Shield } from 'lucide-react';
 
@@ -148,11 +149,15 @@ export default function AdminsPage() {
                       {a.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </td>
-                  <td className="table-cell">
+                  <td className="table-cell text-right whitespace-nowrap">
                     {isSuperAdminRole(me?.role) && a._id !== me?._id && (
-                      <button onClick={() => openEdit(a)} className="p-1.5 hover:bg-slate-100 rounded text-slate-500">
-                        <Edit2 size={14} />
-                      </button>
+                      <ActionButton
+                        variant="edit"
+                        onClick={() => openEdit(a)}
+                        title="Edit Admin"
+                      >
+                        <Edit2 size={18} />
+                      </ActionButton>
                     )}
                   </td>
                 </tr>
