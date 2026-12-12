@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/lib/AdminAuthContext';
-import { ShieldAlert } from 'lucide-react';
+import { StorlerLogo } from '@/components/StorlerLogo';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -25,11 +25,9 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-100 mb-4">
-            <ShieldAlert size={32} className="text-indigo-600" />
-          </div>
-          <h1 className="text-2xl font-bold text-slate-900">Platform Admin</h1>
+        <div className="text-center mb-8 flex flex-col items-center">
+          <StorlerLogo variant="icon" size={56} showWordmark={false} theme="light" className="mb-4" />
+          <h1 className="text-2xl font-bold text-slate-900">Storler Platform Admin</h1>
           <p className="text-sm text-slate-500 mt-1">Restricted access — platform administrators only</p>
         </div>
 

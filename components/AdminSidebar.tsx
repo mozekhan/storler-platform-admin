@@ -14,11 +14,13 @@ import {
   Heart,
   ShieldCheck,
   Mail,
+  Bell,
   ChevronLeft,
   Menu,
   X,
 } from 'lucide-react';
 import { clsx } from 'clsx';
+import { StorlerLogo } from '@/components/StorlerLogo';
 
 export const ADMIN_NAV = [
   { href: '/overview', label: 'Overview', icon: LayoutDashboard, permission: 'platform:stats' },
@@ -28,6 +30,7 @@ export const ADMIN_NAV = [
   { href: '/subscriptions', label: 'Subscriptions', icon: CreditCard, permission: 'subscriptions:manage' },
   { href: '/payments', label: 'Payments', icon: DollarSign, permission: 'payments:view' },
   { href: '/emails', label: 'Bulk Emails', icon: Mail, permission: 'users:manage' },
+  { href: '/notifications', label: 'Notifications & Comms', icon: Bell, permission: 'notifications:manage' },
   { href: '/analytics', label: 'Analytics', icon: BarChart3, permission: 'platform:stats' },
   { href: '/audit', label: 'Audit Log', icon: FileText, permission: 'audit:view' },
   { href: '/health', label: 'System Health', icon: Heart, permission: 'platform:stats' },
@@ -99,7 +102,7 @@ export function AdminSidebar({ can }: { can: (p: string) => boolean }) {
           <div className="fixed inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
           <aside className="relative flex flex-col w-64 h-full bg-white border-r border-slate-200 z-10">
             <div className="flex h-16 shrink-0 items-center justify-between px-4 border-b border-slate-200">
-              <span className="text-lg font-bold text-indigo-600">Storler Admin</span>
+              <StorlerLogo variant="icon" size={32} showWordmark subtitle="PLATFORM ADMIN" theme="light" />
               <button type="button" onClick={() => setMobileOpen(false)} className="p-2 rounded-lg hover:bg-slate-100" aria-label="Close navigation">
                 <X size={18} />
               </button>
@@ -116,7 +119,13 @@ export function AdminSidebar({ can }: { can: (p: string) => boolean }) {
         )}
       >
         <div className="flex h-16 shrink-0 items-center justify-between px-3 border-b border-slate-200">
-          {!collapsed && <span className="text-lg font-bold text-indigo-600 truncate pl-2">Storler Admin</span>}
+          {!collapsed ? (
+            <div className="pl-1">
+              <StorlerLogo variant="icon" size={32} showWordmark subtitle="ADMIN" theme="light" />
+            </div>
+          ) : (
+            <StorlerLogo variant="icon" size={30} showWordmark={false} theme="light" className="mx-auto" />
+          )}
           <button
             type="button"
             onClick={toggleCollapsed}
