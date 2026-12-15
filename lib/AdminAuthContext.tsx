@@ -69,10 +69,17 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
       return { success: true };
     } catch (err: any) {
       const code = err.response?.data?.error;
+      const serverMsg = err.response?.data?.message;
+      const safeError =
+        typeof serverMsg === 'string' && serverMsg.trim()
+          ? serverMsg
+          : !err.response
+          ? 'Unable to connect to the Storler server. Check your internet connection and try again.'
+          : 'Invalid credentials or sign-in unavailable. Please try again.';
       return {
         success: false,
         requires2FA: code === '2FA_REQUIRED',
-        error: err.response?.data?.message || err.message || 'Login failed',
+        error: safeError,
       };
     }
   }, []);

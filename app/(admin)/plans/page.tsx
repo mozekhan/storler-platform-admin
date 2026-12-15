@@ -12,6 +12,9 @@ interface Plan {
   code: string;
   name: string;
   description?: string;
+  tagline?: string;
+  ctaLabel?: string;
+  isHighlighted?: boolean;
   priceNGN: number;
   priceUSD: number;
   interval: 'MONTHLY' | 'YEARLY';
@@ -68,6 +71,7 @@ const DEFAULT_PLAN = {
 export default function PlansPage() {
   const { toast } = useToast();
   const [plans, setPlans] = useState<Plan[]>([]);
+  const [catalog, setCatalog] = useState<{ features?: Record<string, any>; limits?: Record<string, any> } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState<Plan | null>(null);
@@ -82,8 +86,9 @@ export default function PlansPage() {
     try {
       const res = await adminApi.get('/plans');
       setPlans(res.data.data || []);
+      if (res.data.catalog) setCatalog(res.data.catalog);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to load plans');
+      setError(err.response?.data?.message || 'Unable to load plans right now. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -97,18 +102,35 @@ export default function PlansPage() {
     if (!editing) return;
     setSaving(true);
     try {
+      const payload = {
+        code: editing.code,
+        name: editing.name,
+        description: editing.description || '',
+        tagline: editing.tagline || '',
+        ctaLabel: editing.ctaLabel || '',
+        isHighlighted: Boolean(editing.isHighlighted),
+        priceNGN: Number(editing.priceNGN) || 0,
+        priceUSD: Number(editing.priceUSD) || 0,
+        interval: editing.interval,
+        trialDays: Number(editing.trialDays) || 0,
+        sortOrder: Number(editing.sortOrder) || 0,
+        isActive: Boolean(editing.isActive),
+        isPublic: Boolean(editing.isPublic),
+        features: editing.features,
+        limits: editing.limits,
+      };
       if (creating) {
-        await adminApi.post('/plans', editing);
+        await adminApi.post('/plans', payload);
         toast('Plan created', 'success');
       } else {
-        await adminApi.patch(`/plans/${editing._id}`, editing);
-        toast('Plan updated', 'success');
+        await adminApi.patch(`/plans/${editing._id}`, payload);
+        toast('Plan updated and entitlements synced', 'success');
       }
       setEditing(null);
       setCreating(false);
       await load();
     } catch (err: any) {
-      toast(err.response?.data?.message || 'Save failed', 'error');
+      toast(err.response?.data?.message || 'Could not save plan changes. Please check your inputs.', 'error');
     } finally {
       setSaving(false);
     }
@@ -206,10 +228,14 @@ export default function PlansPage() {
                   type="button"
                   className="inline-flex items-center justify-center gap-1.5 flex-1 min-h-[40px] px-3 py-2 rounded-[10px] border border-blue-200/80 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition-all duration-150"
                   onClick={() => {
+                    const existingFeatures =
+                      p.features instanceof Map ? Object.fromEntries(p.features) : (p.features || {});
+                    const existingLimits =
+                      p.limits instanceof Map ? Object.fromEntries(p.limits) : (p.limits || {});
                     setEditing({
                       ...p,
-                      features: p.features instanceof Map ? Object.fromEntries(p.features) : (p.features || {}),
-                      limits: p.limits instanceof Map ? Object.fromEntries(p.limits) : (p.limits || {}),
+                      features: { ...DEFAULT_PLAN.features, ...existingFeatures },
+                      limits: { ...DEFAULT_PLAN.limits, ...existingLimits },
                     });
                     setCreating(false);
                   }}
@@ -339,13 +365,18 @@ export default function PlansPage() {
                 <label className="label">Features</label>
                 <div className="space-y-2">
                   {Object.entries(editing.features || {}).map(([key, val]) => (
-                    <label key={key} className="flex items-center gap-2 text-sm cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={!!val}
-                        onChange={(e) => updateFeature(key, e.target.checked)}
-                      />
-                      <span className="font-mono text-xs">{key}</span>
+                    <label key={key} className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 px-3 py-2 text-sm cursor-pointer hover:bg-slate-50">
+                      <span className="flex items-center gap-2.5">
+                        <input
+                          type="checkbox"
+                          checked={!!val}
+                          onChange={(e) => updateFeature(key, e.target.checked)}
+                        />
+                        <span className="font-medium text-slate-800">
+                          {catalog?.features?.[key]?.label || key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())}
+                        </span>
+                      </span>
+                      <span className="font-mono text-[11px] text-slate-400">{key}</span>
                     </label>
                   ))}
                 </div>
@@ -353,10 +384,12 @@ export default function PlansPage() {
 
               <div>
                 <label className="label">Limits (-1 = unlimited)</label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   {Object.entries(editing.limits || {}).map(([key, val]) => (
                     <div key={key}>
-                      <label className="text-xs text-slate-500">{key}</label>
+                      <label className="text-xs font-medium text-slate-600 block mb-1">
+                        {catalog?.limits?.[key]?.label || key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())}
+                      </label>
                       <input
                         type="number"
                         className="input"
@@ -368,7 +401,15 @@ export default function PlansPage() {
                 </div>
               </div>
 
-              <div className="flex gap-6">
+              <div className="flex flex-wrap gap-6">
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(editing.isHighlighted)}
+                    onChange={(e) => setEditing({ ...editing, isHighlighted: e.target.checked })}
+                  />
+                  Highlight as recommended
+                </label>
                 <label className="flex items-center gap-2 text-sm">
                   <input
                     type="checkbox"
