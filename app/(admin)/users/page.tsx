@@ -6,7 +6,7 @@ import { ConfirmModal, Modal } from '@/components/Modal';
 import { Pagination } from '@/components/Pagination';
 import { ActionButton, ActionButtonGroup } from '@/components/ActionButton';
 import { useToast } from '@/components/Toast';
-import { Search, User as UserIcon, Eye } from 'lucide-react';
+import { Search, User as UserIcon, Eye, Trash2 } from 'lucide-react';
 
 export default function AdminUsersPage() {
   const { toast } = useToast();
@@ -18,7 +18,9 @@ export default function AdminUsersPage() {
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [confirmTarget, setConfirmTarget] = useState<any | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
   const [updating, setUpdating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
 
   const load = useCallback(async (p = 1) => {
@@ -56,6 +58,22 @@ export default function AdminUsersPage() {
       toast(err.response?.data?.message || 'Failed to update user status', 'error');
     } finally {
       setUpdating(false);
+    }
+  };
+
+  const handleDeleteUser = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await adminApi.delete(`/users/${deleteTarget._id}`);
+      toast(`Deleted ${deleteTarget.firstName} ${deleteTarget.lastName}`, 'success');
+      setDeleteTarget(null);
+      if (selectedUser?._id === deleteTarget._id) setSelectedUser(null);
+      await load(page);
+    } catch (err: any) {
+      toast(err.response?.data?.message || 'Failed to delete user', 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -137,6 +155,13 @@ export default function AdminUsersPage() {
                         >
                           {u.isActive ? 'Deactivate' : 'Reactivate'}
                         </button>
+                        <ActionButton
+                          variant="delete"
+                          onClick={() => setDeleteTarget(u)}
+                          title="Delete user permanently"
+                        >
+                          <Trash2 size={18} />
+                        </ActionButton>
                       </ActionButtonGroup>
                     </td>
                   </tr>
@@ -157,6 +182,17 @@ export default function AdminUsersPage() {
         confirmLabel={confirmTarget?.isActive ? 'Deactivate' : 'Reactivate'}
         confirmClass={confirmTarget?.isActive ? 'btn-danger' : 'btn-primary'}
         loading={updating}
+      />
+
+      <ConfirmModal
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteUser}
+        title="Delete User Permanently"
+        message={`Permanently delete ${deleteTarget?.firstName} ${deleteTarget?.lastName} (${deleteTarget?.email})? Their account access and memberships will be permanently removed.`}
+        confirmLabel="Delete Permanently"
+        confirmClass="btn-danger"
+        loading={deleting}
       />
 
       <Modal open={!!selectedUser} onClose={() => setSelectedUser(null)} title="User Details" size="md">

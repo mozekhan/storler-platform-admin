@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { appConfirm, appPrompt } from '@/lib/dialogStore';
 import adminApi from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { ActionButton, ActionButtonGroup } from '@/components/ActionButton';
@@ -117,7 +118,16 @@ export default function PlatformNotificationsPage() {
 
   const handleLaunchCampaign = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!confirm(`Confirm sending "${comp.subject}" via ${comp.channels.join(' + ')} to ${comp.audienceType}?`)) return;
+    if (
+      !(await appConfirm({
+        title: 'Launch Campaign',
+        message: `Confirm sending "${comp.subject}" via ${comp.channels.join(' + ')} to ${comp.audienceType}?`,
+        tone: 'warning',
+        confirmLabel: 'Send Campaign',
+      }))
+    ) {
+      return;
+    }
     setSending(true);
     setError('');
     setNotice('');
@@ -174,10 +184,19 @@ export default function PlatformNotificationsPage() {
     }));
   };
 
-  const addTeamRecipient = (field: string) => {
-    const email = prompt('Enter authorized team member email:');
+  const addTeamRecipient = async (field: string) => {
+    const email = await appPrompt('Enter authorized team member email:', '', {
+      title: 'Add Team Recipient',
+      placeholder: 'admin@storler.com',
+      confirmLabel: 'Next',
+    });
     if (!email || !email.includes('@')) return;
-    const name = prompt('Enter recipient name (optional):') || '';
+    const name =
+      (await appPrompt('Enter recipient name (optional):', '', {
+        title: 'Recipient Name',
+        placeholder: 'Full name',
+        confirmLabel: 'Add Recipient',
+      })) || '';
     setSettings((prev: any) => ({
       ...prev,
       [field]: [...(prev?.[field] || []), { email: email.trim().toLowerCase(), name, isActive: true }],
