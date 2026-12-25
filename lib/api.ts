@@ -1,8 +1,15 @@
 import axios from 'axios';
 
-const API_URL = (
+const DIRECT_API_URL = (
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'
 ).replace(/\/+$/, '');
+
+// Use first-party Next.js /api rewrite proxy in the browser so httpOnly cookies persist
+// across hard refreshes and Safari/Firefox/Chrome third-party cookie restrictions.
+const API_URL =
+  typeof window !== 'undefined' && process.env.NEXT_PUBLIC_DIRECT_API !== 'true'
+    ? '/api'
+    : DIRECT_API_URL;
 
 export const adminApi = axios.create({
   baseURL: `${API_URL}/platform`,

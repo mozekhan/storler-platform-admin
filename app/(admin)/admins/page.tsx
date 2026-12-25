@@ -5,6 +5,7 @@ import { useAdminAuth } from '@/lib/AdminAuthContext';
 import { Modal } from '@/components/Modal';
 import { Pagination } from '@/components/Pagination';
 import { ActionButton } from '@/components/ActionButton';
+import PasswordInput from '@/components/PasswordInput';
 import { useToast } from '@/components/Toast';
 import { Plus, Edit2, Shield } from 'lucide-react';
 
@@ -175,7 +176,7 @@ export default function AdminsPage() {
             <div><label className="label">Last Name</label><input className="input" value={form.lastName} onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))} /></div>
           </div>
           <div><label className="label">Email</label><input className="input" type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} /></div>
-          <div><label className="label">Password (min 12 chars)</label><input className="input" type="password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} /></div>
+          <div><label className="label">Password (min 12 chars)</label><PasswordInput autoComplete="new-password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} /></div>
           <div>
             <label className="label">Role</label>
             <select className="input" value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}>

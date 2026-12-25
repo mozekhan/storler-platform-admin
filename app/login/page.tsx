@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/lib/AdminAuthContext';
 import { StorlerLogo } from '@/components/StorlerLogo';
+import PasswordInput from '@/components/PasswordInput';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -43,7 +44,13 @@ export default function AdminLoginPage() {
           </div>
           <div>
             <label htmlFor="password" className="label">Password</label>
-            <input id="password" type="password" required className="input" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordInput
+              id="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full">
             {loading ? 'Authenticating…' : 'Sign in'}
